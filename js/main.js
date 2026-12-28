@@ -506,35 +506,23 @@
   }
   if(form && submitBtn && statusEl) {
     const fields=document.getElementById('inquiry-fields');
-    const phoneButton=document.getElementById('phone-inquiry-btn');
-    const intro=document.getElementById('form-intro');
     const name=document.getElementById('f-name');
     const phone=document.getElementById('f-phone');
     const endpoint=location.hostname.endsWith('.chatgpt.site')?'https://xi-gold.vercel.app/api/inquiry':'/api/inquiry';
-    let ready=false;
     function status(message,error=false){statusEl.textContent=message;statusEl.classList.toggle('is-error',error);}
-    function setReady(active){
-      ready=active;
-      fields.disabled=!active;submitBtn.disabled=!active;
-      submitBtn.hidden=!active;submitBtn.style.display=active?'':'none';
-      phoneButton.hidden=active;phoneButton.style.display=active?'none':'';
-      intro.textContent=active?'성함과 연락처를 남겨주시면 담당자가 확인 후 연락드리겠습니다. 전송 시 보안 인증 화면이 표시될 수 있습니다.':'온라인 접수는 이메일 연결 준비 중입니다. 전화로 바로 상담하실 수 있습니다.';
-    }
-    async function activate(){
-      try{
-        const r=await fetch(endpoint,{headers:{Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(8000)});
-        const d=await r.json();
-        if(!r.ok||d.ready!==true||typeof d.action!=='string'||!/^https:\/\/formsubmit\.co\/[a-zA-Z0-9_-]{12,128}$/.test(d.action))return;
-        form.action=d.action;
-        setReady(true);
-      }catch(_){setReady(false);}
-    }
-    setReady(false);
-    activate();
+    // Native submission remains usable even before the readiness check finishes.
+    form.action=endpoint;
+    fields.disabled=false;
+    submitBtn.disabled=false;
+    submitBtn.hidden=false;
+    submitBtn.style.display='';
+    fetch(endpoint,{headers:{Accept:'application/json'},cache:'no-store'})
+      .then(r=>r.json()).then(d=>{
+        if(d.ready===false)status('온라인 연결이 일시 중단된 경우 1800-9786으로 문의해 주세요.',true);
+      }).catch(()=>{});
     name.addEventListener('input',()=>name.setCustomValidity(''));
     phone.addEventListener('input',()=>phone.setCustomValidity(''));
     form.addEventListener('submit',e=>{
-      if(!ready||fields.disabled){e.preventDefault();return;}
       name.setCustomValidity(name.value.trim()?'':'성함 또는 업체명을 입력해 주세요.');
       const digits=phone.value.replace(/[^0-9]/g,'');
       phone.setCustomValidity(/^[0-9+() -]+$/.test(phone.value)&&digits.length>=8&&digits.length<=12?'':'연락처를 정확히 입력해 주세요.');
@@ -544,7 +532,7 @@
       const test=name.value.trim()==='시스템 연결 테스트 (실제 문의 아님)'&&phone.value.trim()==='010-0000-0000';
       form.elements.namedItem('_subject').value=(test?'[시스템 테스트 · 실제 문의 아님] ':'')+'[영등포 자이타워] '+kind;
       status('문의 내용을 전달하고 있습니다. 다음 화면의 보안 인증 및 전송 결과를 확인해 주세요.');
-      // Native POST preserves FormSubmit's required reCAPTCHA and confirmation page.
+      // The same-origin gateway validates the request and continues to FormSubmit's native CAPTCHA.
     });
   }
 

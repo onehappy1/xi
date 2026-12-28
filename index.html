@@ -386,8 +386,8 @@
 
           <form class="contact-card form-card" id="visit-form" method="POST" action="/api/inquiry">
             <h3>간편 방문예약 · 견적 문의</h3>
-            <p class="form-status" id="form-intro">온라인 접수는 이메일 연결 준비 중입니다. 방문예약 및 견적 문의는 전화로 바로 상담하실 수 있습니다.</p>
-            <fieldset id="inquiry-fields" disabled style="border:0;padding:0;margin:0;min-width:0">
+            <p class="form-status" id="form-intro">성함과 연락처를 남겨주시면 담당자가 확인 후 연락드리겠습니다. 전송 시 보안 인증 화면이 표시될 수 있습니다.</p>
+            <fieldset id="inquiry-fields" style="border:0;padding:0;margin:0;min-width:0">
             <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_subject" value="[영등포 자이타워] 방문예약 · 견적문의">
@@ -425,6 +425,11 @@
               </div>
             </div>
 
+            <div class="field">
+              <label for="f-message">문의 내용 (선택)</label>
+              <textarea id="f-message" name="문의내용" rows="4" maxlength="500" placeholder="희망 호실, 방문 시간 또는 견적 문의 내용을 입력해 주세요." style="display:block;width:100%;box-sizing:border-box;border:1px solid #d6dbe1;border-radius:4px;padding:12px;font:inherit;resize:vertical"></textarea>
+            </div>
+
             <label class="consent-check">
               <input type="checkbox" id="f-agree" name="개인정보동의" value="동의" required>
               <span>방문예약 및 분양 상담을 위한 개인정보 수집·이용에 동의합니다.</span>
@@ -436,12 +441,12 @@
             </label>
             <details class="privacy-note">
               <summary>개인정보 수집·이용 안내 보기</summary>
-              <p>수집 항목: 성함·업체명, 연락처, 문의 유형, 관심 면적·유형, 희망 방문일(선택). 이용 목적: 주식회사 리치코리아의 방문예약 및 분양 견적 상담. 회사 보유 기간: 상담 목적 달성 후 파기(법령상 보존 의무가 있는 경우 해당 기간 보관). 이메일 전달을 위해 위 정보를 신청 시 HTTPS로 FormSubmit 외부 서비스에 전송합니다. FormSubmit은 제출 내용을 30일간 보관합니다. 스팸 방지 인증을 위해 Google reCAPTCHA를 이용할 수 있으며, 보안 확인 화면으로 이동할 수 있습니다. 서비스 관련 정보는 <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit 개인정보처리방침</a>을 참고해 주세요. 동의를 거부할 수 있으며, 전화 상담은 계속 이용할 수 있습니다.</p>
+              <p>수집 항목: 성함·업체명, 연락처, 문의 유형, 관심 면적·유형, 희망 방문일 및 문의 내용(선택). 이용 목적: 주식회사 리치코리아의 방문예약 및 분양 견적 상담. 회사 보유 기간: 상담 목적 달성 후 파기(법령상 보존 의무가 있는 경우 해당 기간 보관). 이메일 전달을 위해 위 정보를 신청 시 HTTPS로 FormSubmit 외부 서비스에 전송합니다. FormSubmit은 제출 내용을 30일간 보관합니다. 스팸 방지 인증을 위해 Google reCAPTCHA를 이용할 수 있으며, 보안 확인 화면으로 이동할 수 있습니다. 서비스 관련 정보는 <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit 개인정보처리방침</a>을 참고해 주세요. 동의를 거부할 수 있으며, 전화 상담은 계속 이용할 수 있습니다.</p>
             </details>
 
             </fieldset>
-            <button type="submit" class="btn btn-primary btn-submit" id="submit-btn" disabled hidden style="display:none">방문예약 · 할인 견적 신청</button>
-            <a href="tel:18009786" class="btn btn-primary btn-submit" id="phone-inquiry-btn">방문예약 · 할인 견적 전화 상담</a>
+            <button type="submit" class="btn btn-primary btn-submit" id="submit-btn">방문예약 · 할인 견적 신청</button>
+            
             <p class="form-status"><a href="tel:18009786">1800-9786</a></p>
             <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
           </form>
@@ -481,6 +486,6 @@
   </dialog>
 
   <script src="js/units-data.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=20261228-form"></script>
 </body>
 </html>
