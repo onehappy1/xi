@@ -495,7 +495,7 @@
 
   renderFloor('4-12f');
 
-  /* ---------- 8. Inline Reservation Form (FormSubmit AJAX, Zero Popups) ---------- */
+  /* ---------- 8. Inline Reservation Form (server-side email relay) ---------- */
   const form = document.getElementById('visit-form');
   const submitBtn = document.getElementById('submit-btn');
   const statusEl = document.getElementById('form-status');
@@ -511,10 +511,47 @@
     } catch (_) {}
   }
 
-  if (form) {
-    form.addEventListener('submit', e => {
+  if (form && submitBtn && statusEl) {
+    const name = document.getElementById('f-name');
+    const phone = document.getElementById('f-phone');
+    const agree = document.getElementById('f-agree');
+    let busy = false;
+    function showStatus(message, error) {
+      statusEl.textContent = message;
+      statusEl.classList.toggle('is-error', Boolean(error));
+    }
+    phone.addEventListener('input', () => phone.setCustomValidity(''));
+    name.addEventListener('input', () => name.setCustomValidity(''));
+    form.addEventListener('submit', async e => {
       e.preventDefault();
-      statusEl.textContent = '현재는 대표번호 1800-9786으로 방문예약을 신청해 주세요.';
+      if (busy) return;
+      name.setCustomValidity(name.value.trim() ? '' : '성함 또는 업체명을 입력해 주세요.');
+      const digits = phone.value.replace(/[^0-9]/g, '');
+      phone.setCustomValidity(/^[0-9+() -]+$/.test(phone.value) && digits.length >= 8 && digits.length <= 12 ? '' : '연락처를 정확히 입력해 주세요.');
+      if (!form.reportValidity() || !agree.checked) return;
+      const data = Object.fromEntries(new FormData(form).entries());
+      busy = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = '문의 전송 중…';
+      showStatus('문의 내용을 전달하고 있습니다.', false);
+      try {
+        const siteHost = location.hostname;
+        const endpoint = siteHost.endsWith('.chatgpt.site') ? 'https://xi-gold.vercel.app/api/inquiry' : '/api/inquiry';
+        const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(data), signal: AbortSignal.timeout(18000) });
+        const result = await response.json();
+        if (response.ok && result.ok === true) {
+          showStatus('문의가 접수되었습니다. 담당자가 확인 후 연락드리겠습니다.', false);
+          form.reset();
+        } else {
+          showStatus(result.message || '온라인 접수가 완료되지 않았습니다. 대표번호 1800-9786으로 문의해 주세요.', true);
+        }
+      } catch (_) {
+        showStatus('전송을 확인하지 못했습니다. 잠시 후 다시 시도하거나 대표번호 1800-9786으로 연락해 주세요.', true);
+      } finally {
+        busy = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = '방문예약 · 할인 견적 신청';
+      }
     });
   }
 
