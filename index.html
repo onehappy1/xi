@@ -386,8 +386,8 @@
 
           <form class="contact-card form-card" id="visit-form" method="POST" action="/api/inquiry">
             <h3>간편 방문예약 · 견적 문의</h3>
-            <p class="form-status">성함과 연락처를 남겨주시면 담당자가 확인 후 연락드리겠습니다.</p>
-            <fieldset style="border:0;padding:0;margin:0;min-width:0">
+            <p class="form-status">온라인 접수는 이메일 연결 준비 중입니다. 방문예약 및 견적 문의는 전화로 바로 상담하실 수 있습니다.</p>
+            <fieldset disabled style="border:0;padding:0;margin:0;min-width:0">
             <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true">
 
             <div class="field">
@@ -430,12 +430,12 @@
 
             <details class="privacy-note">
               <summary>개인정보 수집·이용 안내 보기</summary>
-              <p>수집 항목: 성함(업체명), 연락처, 문의 유형, 관심 면적·유형, 희망 방문일 / 이용 목적: 영등포자이타워 방문예약 및 할인 분양 상담 / 주식회사 리치코리아 보유 기간: 상담 완료 후 6개월 또는 삭제 요청 시 파기. 문의 전송을 위해 Vercel 및 이메일 전송 서비스 FormSubmit에 위 정보가 전달되며, FormSubmit의 제출 정보 보관 기간은 30일입니다. 동의를 거부할 수 있으며 이 경우 전화 상담(1800-9786)을 이용하실 수 있습니다. <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit 개인정보처리방침</a>.</p>
+              <p>온라인 이메일 접수가 준비되기 전에는 이 양식을 통해 개인정보를 수집하거나 전송하지 않습니다. 예약 및 견적 상담은 대표번호로 문의해 주세요.</p>
             </details>
 
             </fieldset>
-            <button type="submit" class="btn btn-primary btn-submit" id="submit-btn">방문예약 · 할인 견적 신청</button>
-            <p class="form-status"><a href="tel:18009786">전화 상담 1800-9786</a></p>
+            <a href="tel:18009786" class="btn btn-primary btn-submit" id="submit-btn">방문예약 · 할인 견적 전화 상담</a>
+            <p class="form-status"><a href="tel:18009786">1800-9786</a></p>
             <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
           </form>
         </div>
