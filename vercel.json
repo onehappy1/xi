@@ -1,1 +1,10 @@
-{ "framework": null, "buildCommand": "", "outputDirectory": "." }
+{
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "functions": {
+    "api/inquiry.mjs": {
+      "maxDuration": 45
+    }
+  }
+}

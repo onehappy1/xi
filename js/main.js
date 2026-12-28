@@ -495,26 +495,59 @@
 
   renderFloor('4-12f');
 
-  /* ---------- 8. Inline Reservation Form (server-side email relay) ---------- */
+  /* ---------- 8. Reservation Form (direct Naver SMTP) ---------- */
   const form = document.getElementById('visit-form');
   const submitBtn = document.getElementById('submit-btn');
   const statusEl = document.getElementById('form-status');
   const dateInput = document.getElementById('f-date');
-
   if (dateInput) {
-    try {
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const dd = String(today.getDate()).padStart(2, '0');
-      dateInput.min = `${yyyy}-${mm}-${dd}`;
-    } catch (_) {}
+    const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    dateInput.min=['year','month','day'].map(t=>parts.find(p=>p.type===t).value).join('-');
   }
-
-  if (form && statusEl) {
-    form.addEventListener('submit', e => {
+  if(form && submitBtn && statusEl) {
+    const fields=document.getElementById('inquiry-fields');
+    const phoneButton=document.getElementById('phone-inquiry-btn');
+    const intro=document.getElementById('form-intro');
+    const name=document.getElementById('f-name');
+    const phone=document.getElementById('f-phone');
+    const endpoint=location.hostname.endsWith('.chatgpt.site')?'https://xi-gold.vercel.app/api/inquiry':'/api/inquiry';
+    let busy=false, token='';
+    function status(message,error=false){statusEl.textContent=message;statusEl.classList.toggle('is-error',error);}
+    function setReady(active){
+      fields.disabled=!active;submitBtn.disabled=!active;
+      submitBtn.hidden=!active;submitBtn.style.display=active?'':'none';
+      phoneButton.hidden=active;phoneButton.style.display=active?'none':'';
+      intro.textContent=active?'성함과 연락처를 남겨주시면 담당자가 확인 후 연락드리겠습니다.':'온라인 접수는 이메일 연결 준비 중입니다. 전화로 바로 상담하실 수 있습니다.';
+    }
+    async function refresh(){
+      token='';
+      try{
+        const r=await fetch(endpoint,{headers:{Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(8000)});
+        const d=await r.json();
+        if(r.ok&&d.ready===true&&typeof d.token==='string'){token=d.token;setReady(true);return true;}
+      }catch(_){}
+      setReady(false);return false;
+    }
+    setReady(false);
+    refresh();
+    name.addEventListener('input',()=>name.setCustomValidity(''));
+    phone.addEventListener('input',()=>phone.setCustomValidity(''));
+    form.addEventListener('submit',async e=>{
       e.preventDefault();
-      statusEl.textContent = '온라인 접수 준비 중입니다. 대표번호 1800-9786으로 문의해 주세요.';
+      if(busy||!token||fields.disabled)return;
+      name.setCustomValidity(name.value.trim()?'':'성함 또는 업체명을 입력해 주세요.');
+      const digits=phone.value.replace(/[^0-9]/g,'');
+      phone.setCustomValidity(/^[0-9+() -]+$/.test(phone.value)&&digits.length>=8&&digits.length<=12?'':'연락처를 정확히 입력해 주세요.');
+      if(!form.reportValidity())return;
+      const data={...Object.fromEntries(new FormData(form).entries()),_token:token};
+      token='';busy=true;submitBtn.disabled=true;submitBtn.textContent='문의 전송 중…';status('문의 내용을 전달하고 있습니다.');
+      try{
+        const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(42000)});
+        const result=await response.json();
+        if(response.ok&&result.ok===true){status('문의가 접수되었습니다. 담당자가 확인 후 연락드리겠습니다.');form.reset();}
+        else status(result.message||'온라인 접수를 완료하지 못했습니다. 대표번호 1800-9786으로 문의해 주세요.',true);
+      }catch(_){status('전송 결과를 확인하지 못했습니다. 중복 신청을 피하려면 대표번호 1800-9786으로 확인해 주세요.',true);}
+      finally{await refresh();busy=false;submitBtn.textContent='방문예약 · 할인 견적 신청';}
     });
   }
 

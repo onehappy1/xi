@@ -1,0 +1,8 @@
+{
+  "name": "xi-tower-website",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "nodemailer": "11.4.1"
+  }
+}
