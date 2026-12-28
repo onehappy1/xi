@@ -495,7 +495,7 @@
 
   renderFloor('4-12f');
 
-  /* ---------- 8. Reservation Form (direct Naver SMTP) ---------- */
+  /* ---------- 8. Reservation Form (Web3Forms client delivery) ---------- */
   const form = document.getElementById('visit-form');
   const submitBtn = document.getElementById('submit-btn');
   const statusEl = document.getElementById('form-status');
@@ -508,46 +508,82 @@
     const fields=document.getElementById('inquiry-fields');
     const phoneButton=document.getElementById('phone-inquiry-btn');
     const intro=document.getElementById('form-intro');
+    const captcha=document.getElementById('inquiry-captcha');
     const name=document.getElementById('f-name');
     const phone=document.getElementById('f-phone');
     const endpoint=location.hostname.endsWith('.chatgpt.site')?'https://xi-gold.vercel.app/api/inquiry':'/api/inquiry';
-    let busy=false, token='';
+    let busy=false, accessKey='', widgetId=null;
     function status(message,error=false){statusEl.textContent=message;statusEl.classList.toggle('is-error',error);}
     function setReady(active){
       fields.disabled=!active;submitBtn.disabled=!active;
       submitBtn.hidden=!active;submitBtn.style.display=active?'':'none';
       phoneButton.hidden=active;phoneButton.style.display=active?'none':'';
+      captcha.hidden=!active;
       intro.textContent=active?'성함과 연락처를 남겨주시면 담당자가 확인 후 연락드리겠습니다.':'온라인 접수는 이메일 연결 준비 중입니다. 전화로 바로 상담하실 수 있습니다.';
     }
-    async function refresh(){
-      token='';
+    async function activate(){
       try{
         const r=await fetch(endpoint,{headers:{Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(8000)});
         const d=await r.json();
-        if(r.ok&&d.ready===true&&typeof d.token==='string'){token=d.token;setReady(true);return true;}
-      }catch(_){}
-      setReady(false);return false;
+        if(!r.ok||d.ready!==true||typeof d.accessKey!=='string'||!d.accessKey)return;
+        accessKey=d.accessKey;
+        captcha.hidden=false;
+        const script=document.createElement('script');
+        window.xiInquiryCaptchaLoad=()=>{
+          try {
+            widgetId=window.hcaptcha.render(captcha,{
+              sitekey:'50b2fe65-b00b-4b9e-ad62-3ba471098be2',
+              'error-callback':()=>status('보안 인증을 다시 시도하거나 전화로 문의해 주세요.',true)
+            });
+            setReady(true);
+          } catch (_) {
+            accessKey='';setReady(false);status('보안 인증을 불러오지 못했습니다. 전화로 문의해 주세요.',true);
+          }
+        };
+        script.src='https://js.hcaptcha.com/1/api.js?onload=xiInquiryCaptchaLoad&render=explicit&hl=ko&recaptchacompat=off';
+        script.async=true;script.defer=true;
+        script.onerror=()=>{accessKey='';setReady(false);status('보안 인증을 불러오지 못했습니다. 전화로 문의해 주세요.',true);};
+        document.body.appendChild(script);
+      }catch(_){accessKey='';setReady(false);}
     }
     setReady(false);
-    refresh();
+    activate();
     name.addEventListener('input',()=>name.setCustomValidity(''));
     phone.addEventListener('input',()=>phone.setCustomValidity(''));
     form.addEventListener('submit',async e=>{
       e.preventDefault();
-      if(busy||!token||fields.disabled)return;
+      if(busy||!accessKey||fields.disabled)return;
       name.setCustomValidity(name.value.trim()?'':'성함 또는 업체명을 입력해 주세요.');
       const digits=phone.value.replace(/[^0-9]/g,'');
       phone.setCustomValidity(/^[0-9+() -]+$/.test(phone.value)&&digits.length>=8&&digits.length<=12?'':'연락처를 정확히 입력해 주세요.');
       if(!form.reportValidity())return;
-      const data={...Object.fromEntries(new FormData(form).entries()),_token:token};
-      token='';busy=true;submitBtn.disabled=true;submitBtn.textContent='문의 전송 중…';status('문의 내용을 전달하고 있습니다.');
+      const f=new FormData(form);
+      const challenge=widgetId!==null&&window.hcaptcha?window.hcaptcha.getResponse(widgetId):'';
+      if(!challenge){status('스팸 방지 보안 인증을 완료해 주세요.',true);return;}
+      if(f.get('botcheck')){status('온라인 접수를 완료하지 못했습니다. 대표번호로 문의해 주세요.',true);return;}
+      const kind=String(f.get('문의유형'));
+      const test=name.value.trim()==='시스템 연결 테스트 (실제 문의 아님)'&&phone.value.trim()==='010-0000-0000';
+      const data={
+        access_key:accessKey,
+        subject:(test?'[시스템 테스트 · 실제 문의 아님] ':'')+'[영등포 자이타워] '+kind,
+        from_name:'영등포 자이타워 홈페이지',
+        '문의유형':kind,'성함 또는 업체명':name.value.trim(),
+        '연락처':phone.value.trim(),'관심유형':String(f.get('관심유형')),
+        '희망방문일':String(f.get('희망방문일')||'미정'),
+        '개인정보동의':'동의','국외처리동의':'동의',
+        'h-captcha-response':challenge
+      };
+      busy=true;submitBtn.disabled=true;submitBtn.textContent='문의 전송 중…';status('문의 내용을 전달하고 있습니다.');
       try{
-        const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(42000)});
+        const response=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(20000)});
         const result=await response.json();
-        if(response.ok&&result.ok===true){status('문의가 접수되었습니다. 담당자가 확인 후 연락드리겠습니다.');form.reset();}
-        else status(result.message||'온라인 접수를 완료하지 못했습니다. 대표번호 1800-9786으로 문의해 주세요.',true);
+        if(response.ok&&result.success===true){status('문의가 접수되었습니다. 담당자가 확인 후 연락드리겠습니다.');form.reset();}
+        else status('온라인 접수를 완료하지 못했습니다. 보안 인증을 다시 확인하거나 대표번호 1800-9786으로 문의해 주세요.',true);
       }catch(_){status('전송 결과를 확인하지 못했습니다. 중복 신청을 피하려면 대표번호 1800-9786으로 확인해 주세요.',true);}
-      finally{await refresh();busy=false;submitBtn.textContent='방문예약 · 할인 견적 신청';}
+      finally{
+        try{if(window.hcaptcha&&widgetId!==null)window.hcaptcha.reset(widgetId);}catch(_){}
+        busy=false;submitBtn.disabled=false;submitBtn.textContent='방문예약 · 할인 견적 신청';
+      }
     });
   }
 

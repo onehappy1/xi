@@ -388,7 +388,7 @@
             <h3>간편 방문예약 · 견적 문의</h3>
             <p class="form-status" id="form-intro">온라인 접수는 이메일 연결 준비 중입니다. 방문예약 및 견적 문의는 전화로 바로 상담하실 수 있습니다.</p>
             <fieldset id="inquiry-fields" disabled style="border:0;padding:0;margin:0;min-width:0">
-            <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true">
+            <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
 
             <div class="field">
               <label for="f-kind">문의 유형</label>
@@ -428,10 +428,15 @@
               <span>방문예약 및 분양 상담을 위한 개인정보 수집·이용에 동의합니다.</span>
             </label>
 
+            <label class="consent-check">
+              <input type="checkbox" id="f-transfer" name="국외처리동의" value="동의" required>
+              <span>문의 내용을 이메일로 전달하기 위한 Web3Forms의 국외 처리·보관에 동의합니다.</span>
+            </label>
             <details class="privacy-note">
               <summary>개인정보 수집·이용 안내 보기</summary>
-              <p>수집 항목: 성함·업체명, 연락처, 문의 유형, 관심 면적·유형, 희망 방문일(선택). 이용 목적: 주식회사 리치코리아의 방문예약 및 분양 견적 상담. 정보는 Vercel 서버에서 네이버 메일로 직접 전달되며, 상담 목적 달성 후 파기합니다(법령에 따른 보존 의무가 있는 경우 해당 기간 보관). 동의를 거부할 수 있으며, 이 경우 전화로 상담하실 수 있습니다.</p>
+              <p>수집 항목: 성함·업체명, 연락처, 문의 유형, 관심 면적·유형, 희망 방문일(선택). 이용 목적: 주식회사 리치코리아의 방문예약 및 분양 견적 상담. 회사 보유 기간: 상담 목적 달성 후 파기(법령상 보존 의무가 있는 경우 해당 기간 보관). 이메일 전달을 위해 위 정보를 신청 시 HTTPS로 Web3Forms(인도 소재 서비스 운영사 및 미국 등 국외 인프라 제공사)에 전송합니다. Web3Forms 정상 제출 기록의 보관 기간은 7일로 설정하며, 만료 후 삭제에 며칠이 걸릴 수 있고 스팸 분류 기록은 30일간 보관될 수 있습니다. 스팸 방지용 hCaptcha가 방문자의 접속 정보를 처리할 수 있습니다. 문의사항은 대표번호 1800-9786 또는 <a href="https://web3forms.com/privacy" target="_blank" rel="noopener noreferrer">Web3Forms 개인정보처리방침</a>을 참고해 주세요. 동의를 거부할 수 있으며, 전화 상담은 계속 이용할 수 있습니다.</p>
             </details>
+            <div id="inquiry-captcha" class="h-captcha" data-captcha="true" data-lang="ko" hidden style="margin:14px 0"></div>
 
             </fieldset>
             <button type="submit" class="btn btn-primary btn-submit" id="submit-btn" disabled hidden style="display:none">방문예약 · 할인 견적 신청</button>
